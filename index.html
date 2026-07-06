@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stonewell — Web Design for Local Business</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --cream:#F8F5F0;
+  --plum:#4B2142;
+  --plum-deep:#2A1224;
+  --plum-mist:#EEE2EC;
+  --white:#FFFFFF;
+  --gray:#E7E2DA;
+  --ink:#1E161D;
+  --ink-60:#726876;
+  --line:rgba(30,22,29,0.09);
+  --line-dark:rgba(248,245,240,0.14);
+
+  --display:'Fraunces', serif;
+  --body:'Work Sans', sans-serif;
+  --mono:'IBM Plex Mono', monospace;
+
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --ease-soft:cubic-bezier(.16,.84,.44,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  cursor:none;
+}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+button{font-family:inherit;cursor:none;border:none;background:none;}
+img{display:block;max-width:100%;}
+::selection{background:var(--plum);color:var(--cream);}
+:focus-visible{outline:2px solid var(--plum);outline-offset:3px;}
+
+@media (pointer:coarse){
+  body, button{cursor:auto;}
+}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 48px;}
+
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--plum);
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+}
+.eyebrow::before{
+  content:'';
+  width:14px;height:1px;
+  background:var(--plum);
+  display:inline-block;
+}
+
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:-0.01em;color:var(--ink);}
+em{font-style:italic;color:var(--plum);font-weight:400;}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:16px 30px;background:var(--plum);color:var(--cream);
+  font-size:14px;font-weight:500;letter-spacing:0.01em;
+  border-radius:2px;
+  transition:transform .5s var(--ease), background .3s var(--ease), box-shadow .5s var(--ease);
+}
+.btn:hover{background:var(--ink);transform:translateY(-2px);box-shadow:0 16px 28px -14px rgba(30,22,29,0.45);}
+.btn span.arrow{transition:transform .4s var(--ease);}
+.btn:hover span.arrow{transform:translateX(4px);}
+
+/* custom cursor */
+.cursor-dot{
+  position:fixed;top:0;left:0;
+  width:9px;height:9px;
+  background:var(--plum);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:999;
+  transform:translate(-50%,-50%);
+  transition:width .35s var(--ease), height .35s var(--ease), background .35s var(--ease);
+  mix-blend-mode:difference;
+  will-change:transform;
+}
+.cursor-dot.grow{width:52px;height:52px;background:var(--cream);}
+@media (pointer:coarse){.cursor-dot{display:none;}}
+
+/* scroll progress */
+.scroll-progress{
+  position:fixed;top:0;left:0;height:2px;
+  background:var(--plum);
+  z-index:200;
+  width:0%;
+  transition:width .1s linear;
+}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease-soft), transform .9s var(--ease-soft);}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-delay-1.in{transition-delay:.08s;}
+.reveal-delay-2.in{transition-delay:.16s;}
+.reveal-delay-3.in{transition-delay:.24s;}
+.reveal-delay-4.in{transition-delay:.32s;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important;transition-duration:0.01ms !important;}
+  html{scroll-behavior:auto;}
+  body,button{cursor:auto;}
+  .cursor-dot{display:none;}
+}
+
+/* ---------- NAV ---------- */
+header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(248,245,240,0.8);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s var(--ease), background .4s var(--ease);
+}
+header.scrolled{border-bottom-color:var(--line);background:rgba(248,245,240,0.95);}
+nav.wrap{display:flex;align-items:center;justify-content:space-between;height:80px;}
+.logo{font-family:var(--display);font-size:20px;display:flex;align-items:baseline;gap:7px;}
+.logo .mark{width:6px;height:6px;background:var(--plum);border-radius:50%;display:inline-block;transform:translateY(-9px);}
+.nav-links{display:flex;gap:38px;font-family:var(--mono);font-size:12.5px;text-transform:uppercase;letter-spacing:0.06em;}
+.nav-links a{position:relative;padding:4px 0;}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0%;height:1px;background:var(--plum);transition:width .35s var(--ease);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta .btn{padding:11px 20px;font-size:13px;}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;padding:200px 0 0;overflow:hidden;}
+.hero-inner{max-width:900px;}
+.hero h1{
+  font-size:clamp(42px,6.2vw,84px);
+  line-height:1.02;
+  margin:24px 0 30px;
+  letter-spacing:-0.02em;
+}
+.hero h1 .line{display:block;overflow:hidden;}
+.hero h1 .line span{display:inline-block;transform:translateY(110%);transition:transform 1s var(--ease-soft);}
+.hero h1 .line:nth-child(1) span{transition-delay:.05s;}
+.hero h1 .line:nth-child(2) span{transition-delay:.16s;}
+.hero.loaded h1 .line span{transform:translateY(0);}
+
+.hero p.lead{font-size:18px;color:var(--ink-60);max-width:460px;margin-bottom:40px;}
+.hero-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-bottom:90px;}
+.trust-line{font-size:13.5px;color:var(--ink-60);font-family:var(--mono);}
+
+/* marquee */
+.marquee-shell{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;}
+.marquee{display:flex;width:max-content;animation:scroll-left 32s linear infinite;}
+.marquee:hover{animation-play-state:paused;}
+.marquee-group{display:flex;align-items:center;}
+.marquee span.item{
+  font-family:var(--mono);font-size:13.5px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--ink-60);padding:26px 40px;white-space:nowrap;
+}
+.marquee span.sep{color:var(--plum);opacity:0.5;}
+@keyframes scroll-left{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ---------- SECTION SHELL ---------- */
+section{padding:150px 0;}
+.section-head{max-width:600px;margin-bottom:80px;}
+.section-head h2{font-size:clamp(32px,3.6vw,46px);margin-top:18px;line-height:1.14;}
+.section-head p{color:var(--ink-60);font-size:16.5px;margin-top:18px;max-width:460px;}
+.alt-bg{background:var(--white);}
+
+/* ---------- SERVICES (sticky interactive) ---------- */
+.services-interactive{display:grid;grid-template-columns:1fr 0.95fr;gap:70px;}
+.service-list{display:flex;flex-direction:column;}
+.service-row{
+  padding:36px 0;border-bottom:1px solid var(--line);
+  display:flex;align-items:baseline;gap:26px;
+}
+.service-row .s-num{font-family:var(--mono);font-size:13px;color:var(--ink-60);transition:color .35s var(--ease);width:26px;flex-shrink:0;}
+.service-row .s-title{font-family:var(--display);font-size:26px;color:var(--ink-60);transition:color .4s var(--ease), transform .4s var(--ease);}
+.service-row .s-desc{
+  font-size:14px;color:var(--ink-60);opacity:0;max-height:0;overflow:hidden;
+  transition:opacity .4s var(--ease), max-height .4s var(--ease);
+}
+.service-row.active .s-num{color:var(--plum);}
+.service-row.active .s-title{color:var(--ink);transform:translateX(6px);}
+.service-row.active .s-desc{opacity:1;max-height:60px;margin-top:8px;}
+.service-row{flex-wrap:wrap;}
+.service-row .s-desc{flex-basis:100%;}
+
+.service-preview{position:sticky;top:110px;height:480px;border-radius:8px;overflow:hidden;background:var(--ink);}
+.service-preview img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  filter:grayscale(0.3) sepia(0.25) hue-rotate(268deg) saturate(1.5) brightness(0.8);
+  opacity:0;transition:opacity .6s var(--ease-soft);
+}
+.service-preview img.active{opacity:1;}
+.service-preview .sp-overlay{position:absolute;inset:0;background:linear-gradient(160deg,rgba(75,33,66,0.5),rgba(30,22,29,0.35));}
+.service-preview .sp-label{
+  position:absolute;left:26px;bottom:26px;color:var(--cream);
+  font-family:var(--mono);font-size:12px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.85;z-index:2;
+}
+
+/* ---------- PORTFOLIO (bento) ---------- */
+.work-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:150px;gap:20px;}
+.w-a{grid-column:span 7;grid-row:span 2;}
+.w-b{grid-column:span 5;grid-row:span 2;}
+.w-c{grid-column:span 4;grid-row:span 1;}
+.w-d{grid-column:span 4;grid-row:span 1;}
+.w-e{grid-column:span 4;grid-row:span 1;}
+.work-item{position:relative;border-radius:6px;overflow:hidden;background:var(--ink);}
+.work-item img{
+  width:100%;height:100%;object-fit:cover;
+  filter:grayscale(0.3) sepia(0.25) hue-rotate(268deg) saturate(1.5) brightness(0.85);
+  transition:transform 1s var(--ease-soft);
+}
+.work-item:hover img{transform:scale(1.05);}
+.work-item .overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(75,33,66,0) 45%,rgba(30,22,29,0.75) 100%);}
+.work-caption{position:absolute;left:20px;bottom:18px;color:var(--cream);z-index:2;}
+.work-caption .cat{font-family:var(--mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;opacity:0.75;display:block;margin-bottom:4px;}
+.work-caption .name{font-family:var(--display);font-size:19px;}
+
+/* ---------- PROCESS (scroll timeline) ---------- */
+.process-shell{display:grid;grid-template-columns:56px 1fr;gap:0;}
+.timeline-track{position:relative;width:2px;background:var(--line);border-radius:2px;}
+.timeline-fill{position:absolute;top:0;left:0;width:100%;height:0%;background:var(--plum);border-radius:2px;transition:height .1s linear;}
+.process-steps{display:flex;flex-direction:column;gap:90px;padding-left:34px;}
+.process-step{position:relative;}
+.process-step::before{
+  content:'';position:absolute;left:-49px;top:6px;width:11px;height:11px;border-radius:50%;
+  background:var(--cream);border:2px solid var(--line);transition:border-color .4s var(--ease), background .4s var(--ease);
+}
+.process-step.active::before{border-color:var(--plum);background:var(--plum);}
+.process-step .p-num{font-family:var(--mono);font-size:12.5px;color:var(--plum);display:block;margin-bottom:10px;}
+.process-step h3{font-size:26px;font-weight:500;margin-bottom:10px;}
+.process-step p{color:var(--ink-60);font-size:15.5px;max-width:420px;}
+
+/* ---------- TESTIMONIALS (carousel) ---------- */
+.quote-shell{max-width:760px;position:relative;}
+.quote-slide{display:none;}
+.quote-slide.active{display:block;}
+.quote-mark{font-family:var(--display);font-style:italic;font-size:56px;color:var(--plum);opacity:0.4;line-height:1;margin-bottom:10px;display:block;}
+.quote-text{font-family:var(--display);font-size:clamp(22px,2.6vw,30px);line-height:1.35;color:var(--ink);margin-bottom:34px;}
+.quote-who{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12.5px;}
+.quote-avatar{width:38px;height:38px;border-radius:50%;background:var(--plum-mist);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-style:italic;color:var(--plum);font-size:15px;}
+.quote-who .role{color:var(--ink-60);}
+.quote-nav{display:flex;align-items:center;gap:22px;margin-top:50px;}
+.quote-arrow{
+  width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.quote-arrow:hover{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.quote-dots{display:flex;gap:8px;}
+.quote-dots span{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .3s var(--ease), width .3s var(--ease);}
+.quote-dots span.active{background:var(--plum);width:20px;border-radius:3px;}
+
+/* ---------- FAQ ---------- */
+.faq-list{max-width:760px;border-top:1px solid var(--line);}
+.faq-item{border-bottom:1px solid var(--line);}
+.faq-q{width:100%;display:flex;align-items:center;gap:24px;padding:28px 4px;text-align:left;font-size:18px;font-weight:400;font-family:var(--display);}
+.faq-q .f-num{font-family:var(--mono);font-size:12.5px;color:var(--plum);flex-shrink:0;width:24px;}
+.faq-q .plus{font-family:var(--mono);font-size:18px;color:var(--plum);transition:transform .4s var(--ease);margin-left:auto;flex-shrink:0;}
+.faq-item.open .plus{transform:rotate(45deg);}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .5s var(--ease);padding-left:48px;}
+.faq-a p{color:var(--ink-60);font-size:15px;padding-bottom:26px;max-width:540px;}
+.faq-item.open .faq-a{max-height:200px;}
+
+/* ---------- CONTACT (full bleed dark) ---------- */
+.contact-section{background:var(--plum-deep);color:var(--cream);position:relative;overflow:hidden;}
+.contact-section::before{
+  content:'';position:absolute;inset:0;opacity:0.05;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.contact-inner{position:relative;z-index:1;text-align:center;max-width:680px;margin:0 auto;}
+.contact-inner .eyebrow{color:var(--plum-mist);}
+.contact-inner .eyebrow::before{background:var(--plum-mist);}
+.contact-inner h2{color:var(--cream);font-size:clamp(34px,5vw,58px);margin:22px 0 26px;line-height:1.08;}
+.contact-inner p{color:rgba(248,245,240,0.65);font-size:17px;max-width:480px;margin:0 auto 48px;}
+
+form.contact-form{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:0;}
+.field{border-bottom:1px solid var(--line-dark);padding:18px 2px;text-align:left;transition:border-color .3s var(--ease);}
+.field:focus-within{border-color:var(--cream);}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(248,245,240,0.5);margin-bottom:6px;}
+.field input,.field textarea{width:100%;background:transparent;border:none;color:var(--cream);font-family:var(--body);font-size:16px;}
+.field input::placeholder,.field textarea::placeholder{color:rgba(248,245,240,0.35);}
+.field input:focus,.field textarea:focus{outline:none;}
+.field textarea{resize:none;height:50px;}
+.contact-form .btn{margin-top:30px;background:var(--cream);color:var(--plum-deep);align-self:center;}
+.contact-form .btn:hover{background:var(--white);color:var(--ink);}
+.direct-email{display:inline-block;margin-top:26px;font-family:var(--mono);font-size:13.5px;color:rgba(248,245,240,0.6);border-bottom:1px solid rgba(248,245,240,0.3);padding-bottom:2px;}
+.form-note{display:block;text-align:center;margin-top:16px;font-size:13px;color:rgba(248,245,240,0.55);}
+
+/* ---------- FOOTER ---------- */
+footer{padding:56px 0 48px;background:var(--plum-deep);}
+.footer-row{
+  display:flex;justify-content:space-between;align-items:center;padding-top:34px;
+  border-top:1px solid var(--line-dark);font-family:var(--mono);font-size:12.5px;
+  color:rgba(248,245,240,0.5);flex-wrap:wrap;gap:16px;
+}
+.footer-links{display:flex;gap:26px;}
+.footer-links a{color:rgba(248,245,240,0.7);}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:980px){
+  .wrap{padding:0 26px;}
+  .hero{padding:150px 0 0;}
+  .services-interactive{grid-template-columns:1fr;}
+  .service-preview{position:relative;top:0;height:320px;order:-1;margin-bottom:20px;}
+  .work-grid{grid-template-columns:1fr;grid-auto-rows:260px;}
+  .w-a,.w-b,.w-c,.w-d,.w-e{grid-column:span 1;grid-row:span 1;}
+  .process-shell{grid-template-columns:32px 1fr;}
+  .process-steps{padding-left:24px;}
+  .process-step::before{left:-38px;}
+  .nav-links{display:none;}
+  section{padding:100px 0;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header id="siteHeader">
+  <nav class="wrap">
+    <a href="#top" class="logo"><span class="mark"></span>Stonewell</a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-cta"><a href="#contact" class="btn">Get Your Website</a></div>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero" id="heroSection">
+    <div class="wrap hero-inner">
+      <span class="eyebrow reveal in">Web design for local business</span>
+      <h1>
+        <span class="line"><span>Websites that make people</span></span>
+        <span class="line"><span><em>trust you</em> before they visit.</span></span>
+      </h1>
+      <p class="lead reveal in reveal-delay-2">We design and build fast, professional websites for restaurants, cafés, shops and salons — done in weeks, not months.</p>
+      <div class="hero-actions reveal in reveal-delay-3">
+        <a href="#contact" class="btn">Get Your Website <span class="arrow">→</span></a>
+        <span class="trust-line">No templates. No jargon.</span>
+      </div>
+    </div>
+    <div class="marquee-shell">
+      <div class="marquee">
+        <div class="marquee-group">
+          <span class="item">Restaurants</span><span class="item sep">/</span>
+          <span class="item">Cafés</span><span class="item sep">/</span>
+          <span class="item">Salons</span><span class="item sep">/</span>
+          <span class="item">Gyms</span><span class="item sep">/</span>
+          <span class="item">Shops</span><span class="item sep">/</span>
+          <span class="item">Mechanics</span><span class="item sep">/</span>
+        </div>
+        <div class="marquee-group">
+          <span class="item">Restaurants</span><span class="item sep">/</span>
+          <span class="item">Cafés</span><span class="item sep">/</span>
+          <span class="item">Salons</span><span class="item sep">/</span>
+          <span class="item">Gyms</span><span class="item sep">/</span>
+          <span class="item">Shops</span><span class="item sep">/</span>
+          <span class="item">Mechanics</span><span class="item sep">/</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">What we do</span>
+        <h2>Everything your business needs online. Nothing it doesn't.</h2>
+        <p>A focused set of services, built to get a business online properly the first time.</p>
+      </div>
+
+      <div class="services-interactive">
+        <div class="service-list" id="serviceList">
+          <div class="service-row active" data-img="stonewell-cafe" data-label="Website Design">
+            <span class="s-num">01</span>
+            <div>
+              <span class="s-title">Website Design</span>
+              <p class="s-desc">A site built around your business, not a template.</p>
+            </div>
+          </div>
+          <div class="service-row" data-img="stonewell-salon" data-label="Mobile Optimization">
+            <span class="s-num">02</span>
+            <div>
+              <span class="s-title">Mobile Optimization</span>
+              <p class="s-desc">Looks right on every phone, on every screen.</p>
+            </div>
+          </div>
+          <div class="service-row" data-img="stonewell-gym" data-label="Fast Performance">
+            <span class="s-num">03</span>
+            <div>
+              <span class="s-title">Fast Performance</span>
+              <p class="s-desc">Loads in an instant — no one waits for a website.</p>
+            </div>
+          </div>
+          <div class="service-row" data-img="stonewell-garage" data-label="SEO Ready">
+            <span class="s-num">04</span>
+            <div>
+              <span class="s-title">SEO Ready</span>
+              <p class="s-desc">Built so people searching for you actually find you.</p>
+            </div>
+          </div>
+          <div class="service-row" data-img="stonewell-shop" data-label="Hosting">
+            <span class="s-num">05</span>
+            <div>
+              <span class="s-title">Hosting</span>
+              <p class="s-desc">We keep it online. You never think about it again.</p>
+            </div>
+          </div>
+          <div class="service-row" data-img="stonewell-resto" data-label="Maintenance">
+            <span class="s-num">06</span>
+            <div>
+              <span class="s-title">Maintenance</span>
+              <p class="s-desc">Updates, backups and fixes — handled quietly.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="service-preview">
+          <img class="active" data-seed="stonewell-cafe" src="https://picsum.photos/seed/stonewell-cafe/800/600" alt="">
+          <img data-seed="stonewell-salon" src="https://picsum.photos/seed/stonewell-salon/800/600" alt="">
+          <img data-seed="stonewell-gym" src="https://picsum.photos/seed/stonewell-gym/800/600" alt="">
+          <img data-seed="stonewell-garage" src="https://picsum.photos/seed/stonewell-garage/800/600" alt="">
+          <img data-seed="stonewell-shop" src="https://picsum.photos/seed/stonewell-shop/800/600" alt="">
+          <img data-seed="stonewell-resto" src="https://picsum.photos/seed/stonewell-resto/800/600" alt="">
+          <div class="sp-overlay"></div>
+          <span class="sp-label" id="spLabel">Website Design</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="alt-bg">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Selected work</span>
+        <h2>Real businesses, given a proper front door.</h2>
+        <p>A few of the local businesses we've taken from no website to a proper one.</p>
+      </div>
+      <div class="work-grid">
+        <div class="work-item w-a reveal reveal-delay-1">
+          <img src="https://picsum.photos/seed/stonewell-resto2/900/700" alt="">
+          <div class="overlay"></div>
+          <div class="work-caption"><span class="cat">Restaurant</span><span class="name">Trattoria Bellini</span></div>
+        </div>
+        <div class="work-item w-b reveal reveal-delay-2">
+          <img src="https://picsum.photos/seed/stonewell-cafe2/900/700" alt="">
+          <div class="overlay"></div>
+          <div class="work-caption"><span class="cat">Café</span><span class="name">Café Lumen</span></div>
+        </div>
+        <div class="work-item w-c reveal reveal-delay-1">
+          <img src="https://picsum.photos/seed/stonewell-salon2/600/400" alt="">
+          <div class="overlay"></div>
+          <div class="work-caption"><span class="cat">Salon</span><span class="name">Modern Cuts</span></div>
+        </div>
+        <div class="work-item w-d reveal reveal-delay-2">
+          <img src="https://picsum.photos/seed/stonewell-garage2/600/400" alt="">
+          <div class="overlay"></div>
+          <div class="work-caption"><span class="cat">Auto Shop</span><span class="name">Iron &amp; Gear</span></div>
+        </div>
+        <div class="work-item w-e reveal reveal-delay-3">
+          <img src="https://picsum.photos/seed/stonewell-shop2/600/400" alt="">
+          <div class="overlay"></div>
+          <div class="work-caption"><span class="cat">Boutique</span><span class="name">Willow &amp; Co</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>Four steps. No surprises along the way.</h2>
+      </div>
+      <div class="process-shell" id="processShell">
+        <div class="timeline-track"><div class="timeline-fill" id="timelineFill"></div></div>
+        <div class="process-steps">
+          <div class="process-step">
+            <span class="p-num">01</span>
+            <h3>Contact us</h3>
+            <p>Tell us about your business in a short, 15-minute call.</p>
+          </div>
+          <div class="process-step">
+            <span class="p-num">02</span>
+            <h3>We design</h3>
+            <p>We build a site around what makes your business worth visiting.</p>
+          </div>
+          <div class="process-step">
+            <span class="p-num">03</span>
+            <h3>You approve</h3>
+            <p>Review it, ask for changes, and make it exactly right.</p>
+          </div>
+          <div class="process-step">
+            <span class="p-num">04</span>
+            <h3>We launch</h3>
+            <p>Your site goes live — and your business goes online.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt-bg">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">In their words</span>
+        <h2>What business owners noticed first.</h2>
+      </div>
+      <div class="quote-shell reveal" id="quoteShell">
+        <div class="quote-slide active">
+          <span class="quote-mark">"</span>
+          <p class="quote-text">Before this, people couldn't even find our hours online. Now they book a table before they call.</p>
+          <div class="quote-who"><div class="quote-avatar">M</div><div>Marco — <span class="role">Trattoria Bellini</span></div></div>
+        </div>
+        <div class="quote-slide">
+          <span class="quote-mark">"</span>
+          <p class="quote-text">It felt like they'd actually visited my salon before designing anything. It looks like us.</p>
+          <div class="quote-who"><div class="quote-avatar">S</div><div>Sara — <span class="role">Modern Cuts</span></div></div>
+        </div>
+        <div class="quote-slide">
+          <span class="quote-mark">"</span>
+          <p class="quote-text">My old site looked like it was built in 2009. This one looks like a real business.</p>
+          <div class="quote-who"><div class="quote-avatar">D</div><div>Dennis — <span class="role">Iron &amp; Gear</span></div></div>
+        </div>
+        <div class="quote-nav">
+          <button class="quote-arrow" id="qPrev">←</button>
+          <div class="quote-dots" id="quoteDots">
+            <span class="active"></span><span></span><span></span>
+          </div>
+          <button class="quote-arrow" id="qNext">→</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Questions</span>
+        <h2>Everything you were about to ask.</h2>
+      </div>
+      <div class="faq-list reveal">
+        <div class="faq-item open">
+          <button class="faq-q"><span class="f-num">01</span>How long does it take?<span class="plus">+</span></button>
+          <div class="faq-a"><p>Most sites go live within two to three weeks from our first call.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="f-num">02</span>Do I need to write the content?<span class="plus">+</span></button>
+          <div class="faq-a"><p>No — we'll draft it with you and refine it together before launch.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="f-num">03</span>What if I need changes after launch?<span class="plus">+</span></button>
+          <div class="faq-a"><p>Small changes are included. Bigger changes are quick and affordable.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="f-num">04</span>Do you handle hosting?<span class="plus">+</span></button>
+          <div class="faq-a"><p>Yes. Hosting and maintenance are handled for you, quietly, in the background.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="f-num">05</span>What does it cost?<span class="plus">+</span></button>
+          <div class="faq-a"><p>Most projects run between $500 and $1,500, depending on scope.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact-section">
+    <div class="wrap contact-inner reveal">
+      <span class="eyebrow">Get started</span>
+      <h2>Ready to look as good as you actually are?</h2>
+      <p>Tell us a little about your business. We'll reply within one business day.</p>
+      <form class="contact-form" id="contactForm">
+        <div class="field"><label for="cf-name">Name</label><input id="cf-name" type="text" placeholder="Your name" required></div>
+        <div class="field"><label for="cf-email">Email</label><input id="cf-email" type="email" placeholder="you@business.com" required></div>
+        <div class="field"><label for="cf-message">Message</label><textarea id="cf-message" placeholder="Tell us about your business"></textarea></div>
+        <button type="submit" class="btn">Send Message <span class="arrow">→</span></button>
+        <span class="form-note" id="formNote"></span>
+      </form>
+      <a href="mailto:hello@stonewellstudio.com" class="direct-email">hello@stonewellstudio.com</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-row">
+      <span>© 2026 Stonewell Studio</span>
+      <div class="footer-links">
+        <a href="#services">Services</a><a href="#work">Work</a><a href="#faq">FAQ</a><a href="mailto:hello@stonewellstudio.com">Email</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // hero entrance
+  requestAnimationFrame(()=>{
+    setTimeout(()=>document.getElementById('heroSection').classList.add('loaded'), 100);
+  });
+
+  // header + scroll progress
+  const header = document.getElementById('siteHeader');
+  const progress = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 12);
+    const h = document.documentElement;
+    const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    progress.style.width = pct + '%';
+  }, { passive:true });
+
+  // reveal on scroll
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:0.15 });
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // custom cursor
+  const dot = document.getElementById('cursorDot');
+  let mx=0,my=0,cx=0,cy=0;
+  window.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; });
+  (function loop(){ cx += (mx-cx)*0.25; cy += (my-cy)*0.25; dot.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%)`; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a, button, .work-item, .service-row').forEach(el=>{
+    el.addEventListener('mouseenter', ()=>dot.classList.add('grow'));
+    el.addEventListener('mouseleave', ()=>dot.classList.remove('grow'));
+  });
+
+  // services interactive preview
+  const rows = document.querySelectorAll('.service-row');
+  const previewImgs = document.querySelectorAll('.service-preview img');
+  const spLabel = document.getElementById('spLabel');
+  rows.forEach(row=>{
+    row.addEventListener('mouseenter', ()=>activateService(row));
+    row.addEventListener('click', ()=>activateService(row));
+  });
+  function activateService(row){
+    rows.forEach(r=>r.classList.remove('active'));
+    row.classList.add('active');
+    const seed = row.dataset.img;
+    previewImgs.forEach(img=>img.classList.toggle('active', img.dataset.seed===seed));
+    spLabel.textContent = row.dataset.label;
+  }
+
+  // process scroll-linked timeline fill
+  const processShell = document.getElementById('processShell');
+  const fill = document.getElementById('timelineFill');
+  const steps = document.querySelectorAll('.process-step');
+  function updateTimeline(){
+    const rect = processShell.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const total = rect.height;
+    const start = vh*0.75;
+    const progressed = Math.min(Math.max(start - rect.top, 0), total);
+    const pct = (progressed/total)*100;
+    fill.style.height = pct+'%';
+    steps.forEach((step,i)=>{
+      const sTop = step.getBoundingClientRect().top;
+      step.classList.toggle('active', sTop < vh*0.72);
+    });
+  }
+  window.addEventListener('scroll', updateTimeline, { passive:true });
+  window.addEventListener('resize', updateTimeline);
+  updateTimeline();
+
+  // testimonial carousel
+  const slides = document.querySelectorAll('.quote-slide');
+  const dots = document.querySelectorAll('#quoteDots span');
+  let qIndex = 0, qTimer;
+  function showQuote(i){
+    qIndex = (i+slides.length)%slides.length;
+    slides.forEach((s,idx)=>s.classList.toggle('active', idx===qIndex));
+    dots.forEach((d,idx)=>d.classList.toggle('active', idx===qIndex));
+  }
+  document.getElementById('qPrev').addEventListener('click', ()=>{ showQuote(qIndex-1); resetAutoplay(); });
+  document.getElementById('qNext').addEventListener('click', ()=>{ showQuote(qIndex+1); resetAutoplay(); });
+  dots.forEach((d,idx)=>d.addEventListener('click', ()=>{ showQuote(idx); resetAutoplay(); }));
+  function resetAutoplay(){ clearInterval(qTimer); qTimer=setInterval(()=>showQuote(qIndex+1), 6000); }
+  const quoteShell = document.getElementById('quoteShell');
+  quoteShell.addEventListener('mouseenter', ()=>clearInterval(qTimer));
+  quoteShell.addEventListener('mouseleave', resetAutoplay);
+  resetAutoplay();
+
+  // faq accordion
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.querySelector('.faq-q').addEventListener('click', ()=>{
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // contact form (demo)
+  const form = document.getElementById('contactForm');
+  const note = document.getElementById('formNote');
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    note.textContent = "Thanks — we'll be in touch within one business day.";
+    form.querySelectorAll('input,textarea').forEach(f=>f.value='');
+  });
+</script>
+
+</body>
+</html>
